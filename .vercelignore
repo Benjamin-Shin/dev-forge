@@ -1,0 +1,13 @@
+node_modules
+.next
+.next-shadcn
+dist
+.prisma
+*.tsbuildinfo
+src/apps/web/prisma/dev.db
+.env
+.env.local
+.env.*.local
+*.log
+.vercel
+.git
