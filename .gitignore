@@ -7,3 +7,5 @@ src/apps/web/prisma/dev.db
 .env
 .env.local
 *.log
+
+.vercel
