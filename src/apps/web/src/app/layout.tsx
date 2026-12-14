@@ -7,7 +7,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { BrandLogo, BrandMark } from "@/ui/brand";
 
-export const metadata: Metadata = { title: "DevForge | 내 프로젝트를 위한 AI 파트너", description: "혼자 시작한 일도, 함께 고민하면 길이 보이니까. 기획안부터 코드까지, 다음에 할 일을 함께 찾는 AI 파트너를 준비합니다. 현재 개발 중인 프리뷰이며 AI 모델 실행은 연결 전입니다." };
+export const metadata: Metadata = { title: "DevForge | 내 프로젝트를 위한 AI 파트너 Smith", description: "혼자 시작한 일도, 함께 고민하면 길이 보이니까. 기획안부터 코드까지, 다음에 할 일을 함께 찾는 AI 파트너 Smith(스미스)를 준비합니다. 현재 개발 중인 프리뷰이며 AI 모델 실행은 연결 전입니다." };
 export const viewport: Viewport = { themeColor: "#241747" };
 
 /**

@@ -14,6 +14,7 @@ import { VoiceTurn } from "@/ui/voice-turn";
  * 2026-12-14 | 로고와 대화 배치 | 입장 화면에 워드마크, 말풍선과 큐 숫자를 구분
  * 2026-12-14 | 작업 규칙 승인 카드 | 제안된 규칙만 카드로 표시
  * 2026-12-14 | 세션 없을 때 랜딩 | EnjoyID 로그인과 적용 기술을 같은 화면에 표시
+ * 2026-12-14 | Smith 표기 적용 | AI 파트너의 사용자용 이름 통일
  */
 export default async function MainPage({ searchParams }: { searchParams: Promise<{ notice?: string; central?: string }> }) {
   const state = await currentState();
@@ -87,7 +88,7 @@ export default async function MainPage({ searchParams }: { searchParams: Promise
           );
         })}
         <form className="composer" action="/api/chat" method="post">
-          <textarea name="body" aria-label="CTO에게 보내기" placeholder="CTO에게 말하기" />
+          <textarea name="body" aria-label="Smith에게 보내기" placeholder="Smith에게 말하기" />
           <VoiceTurn workGroupId={state.projects[0]?.id ?? ""} />
           <button className="primary" type="submit">보내기</button>
         </form>

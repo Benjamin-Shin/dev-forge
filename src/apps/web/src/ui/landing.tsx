@@ -8,6 +8,7 @@ import { BrandLogo } from "@/ui/brand";
  * 2026-12-14 | 홍보 랜딩 개편 | 프로젝트 가치와 현재 제공 범위, 모델 연결 계획을 구분
  * 2026-12-14 | 중앙 재인증 버튼 | 로그인 링크만으로 재인증 완료로 보지 않음
  * 2026-12-14 | AI 파트너 소개 | 기획부터 코드까지 다양한 작업을 예로 제시
+ * 2026-12-14 | Smith 표기 적용 | AI 파트너의 사용자용 이름 통일
  */
 export function Landing(props: {
   loginHref: string;
@@ -25,9 +26,9 @@ export function Landing(props: {
     <main className="landing">
       <section className="landing-hero" aria-labelledby="landing-title">
         <div className="landing-hero-copy">
-          <p className="landing-eyebrow">YOUR PROJECT. YOUR AI PARTNER.</p>
+          <p className="landing-eyebrow">DEVFORGE · WHERE IDEAS TAKE SHAPE.</p>
           <h1 id="landing-title">혼자 시작한 일도,<br /><span>함께 고민하면</span><br />길이 보이니까.</h1>
-          <p className="landing-lead">메모 한 줄을 기획안으로 다듬을 때도, 첫 화면을 설계하고 코드를 고칠 때도. DevForge는 다음에 할 일을 함께 찾는 AI 파트너를 만들고 있습니다.</p>
+          <p className="landing-lead"><strong>당신의 AI 파트너, Smith(스미스)를 만나보세요.</strong><br />메모 한 줄을 기획안으로 다듬을 때도, 첫 화면을 설계하고 코드를 고칠 때도. 다음에 할 일을 함께 고민할 Smith를 준비하고 있습니다.</p>
           <div className="landing-actions">
             {startAction ?? <p className="landing-login-status">로그인 연결을 준비하고 있습니다.</p>}
             <a className="landing-more" href="#possibilities">DevForge 알아보기 <span aria-hidden="true">↓</span></a>
@@ -40,7 +41,7 @@ export function Landing(props: {
         </div>
         <aside className="landing-blueprint" aria-label="DevForge가 지향하는 작업 흐름">
           <div className="landing-blueprint-top"><BrandLogo tone="dark" className="landing-logo" /><span>WORKSPACE CONCEPT</span></div>
-          <p className="landing-blueprint-title">당신의 아이디어가<br />다음 단계로 이어지는 곳.</p>
+          <p className="landing-blueprint-title">Smith와 함께할<br />프로젝트의 첫걸음</p>
           <ol className="landing-flow">
             <li><span>01</span><div><strong>목표를 나누고</strong><p>만들고 싶은 것과 지켜야 할 조건</p></div></li>
             <li><span>02</span><div><strong>작업을 구체화하고</strong><p>프로젝트의 맥락에 맞는 계획과 변경안</p></div></li>
@@ -51,9 +52,9 @@ export function Landing(props: {
       </section>
 
       <section id="possibilities" className="landing-block" aria-labelledby="value-title">
-        <p className="landing-eyebrow">BUILT AROUND YOUR PROJECT</p>
-        <h2 id="value-title">만들고 싶은 것에 집중하세요.</h2>
-        <p className="landing-section-intro">DevForge가 준비하는 AI 파트너와의 작업 방식을 소개합니다.</p>
+        <p className="landing-eyebrow">WHY SMITH?</p>
+        <h2 id="value-title">생각을 벼려, 현실로.</h2>
+        <p className="landing-section-intro">DevForge의 Forge는 대장간을 뜻합니다. 대장장이(Blacksmith)가 쇠를 두드려 모양을 잡듯, 대화를 나누며 아이디어를 함께 다듬는 파트너라는 뜻으로 Smith라는 이름을 붙였습니다.</p>
         <div className="landing-grid">
           <article><span className="landing-number" aria-hidden="true">01 / CONTEXT</span><h3>대화는 이어지고,<br />결정은 쌓이도록.</h3><p>지난번에 정한 독자와 글의 톤을 매번 설명하지 않아도 되도록, 프로젝트별로 중요한 결정을 기억하는 기능을 준비합니다.</p></article>
           <article><span className="landing-number" aria-hidden="true">02 / WORKSPACE</span><h3>내가 쓰던 자료로<br />이어서.</h3><p>기획안부터 소스 코드까지, 내가 고른 폴더 안에서 기존 자료와 작업 원칙에 맞춰 수정안을 제안하도록 설계합니다.</p></article>
@@ -76,11 +77,11 @@ export function Landing(props: {
       </section>
 
       <section className="landing-closing" aria-labelledby="closing-title">
-        <p className="landing-eyebrow">BUILD WHAT COMES NEXT</p><h2 id="closing-title">다음 아이디어를,<br />함께 구체화하세요.</h2><p>일터에서 맡은 일부터 혼자 시작한 프로젝트까지.<br />당신이 만들고 싶은 것에서 시작합니다.</p>
+        <p className="landing-eyebrow">BUILD WHAT COMES NEXT</p><h2 id="closing-title">다음 아이디어를,<br />Smith와 구체화하세요.</h2><p>일터에서 맡은 일부터 혼자 시작한 프로젝트까지.<br />당신이 만들고 싶은 것에서 시작합니다.</p>
         {startAction ?? <a className="landing-more" href="#availability-title">현재 제공 범위 확인하기 ↑</a>}
         <p className="landing-stage">프리뷰에서는 현재 구현된 화면과 설정을 확인할 수 있습니다.</p>
       </section>
-      <footer className="landing-footer"><span>DevForge</span><span>내 프로젝트를 위한 AI 파트너</span></footer>
+      <footer className="landing-footer"><span>DevForge</span><span>내 프로젝트를 위한 AI 파트너 Smith</span></footer>
     </main>
   );
 }

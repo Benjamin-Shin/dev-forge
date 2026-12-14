@@ -7,6 +7,7 @@ import { readSpeechForm } from "@/server/speech";
  *
  * @history
  * 2026-12-14 | 활성 작업 규칙 목록 | 이 계정의 프로젝트 규칙만 표시
+ * 2026-12-14 | Smith 표기 적용 | AI 파트너의 사용자용 이름 통일
  */
 export default async function SettingsPage() {
   const state = await currentState();
@@ -17,7 +18,7 @@ export default async function SettingsPage() {
       <section className="panel">
         <h1>내 모델</h1>
         <div className="providers">
-          <label>CTO 전송
+          <label>Smith 모델 연결 방식
             <select name="cto" defaultValue="official-cli">
               <option value="official-cli">공식 CLI 우선</option>
               <option value="api">API 우선</option>
@@ -76,7 +77,7 @@ export default async function SettingsPage() {
         </label>
         <form action="/api/voice/settings" method="post">
           <h3>음성</h3>
-          <p>STT와 TTS는 CTO 모델 순서와 따로 둡니다. 주소는 이 PC의 OpenAI 호환 로컬 주소입니다.</p>
+          <p>STT와 TTS는 Smith 모델 순서와 따로 둡니다. 주소는 이 PC의 OpenAI 호환 로컬 주소입니다.</p>
           <label>STT 주소
             <input name="sttUrl" defaultValue={speech.sttUrl} placeholder="http://127.0.0.1:8080" aria-label="STT 주소" />
           </label>
