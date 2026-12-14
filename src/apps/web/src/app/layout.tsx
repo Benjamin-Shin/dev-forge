@@ -47,6 +47,7 @@ function NavLink({ href, current, children }: { href: string; current?: "page"; 
  * 2026-12-14 | 본문 글꼴을 Noto Sans KR로 변경 | 한글 가독성
  * 2026-12-14 | 상단을 shadcn Button으로 교체 | 화면 컴포넌트를 한 체계로 맞춤
  * 2026-12-14 | 세션 없을 때 EnjoyID 로그인 버튼 | 설정 확인 전에 통합인증 진입을 숨기지 않음
+ * 2026-12-14 | 로그인 링크를 일반 앵커로 변경 | 라우트 리다이렉트를 브라우저가 따라가게 함
  */
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const state = await currentState();
@@ -81,7 +82,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               </>
             ) : (
               <Button asChild variant="outline" className="h-9 border-white/25 bg-transparent text-[#f5f7fb] hover:bg-white/10 hover:text-white">
-                <Link href="/auth/login">EnjoyID 로그인</Link>
+                <a href="/auth/login">EnjoyID 로그인</a>
               </Button>
             )}
           </nav>
