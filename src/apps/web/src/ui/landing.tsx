@@ -13,10 +13,10 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
  * 2026-12-14 | AI 파트너 소개 | 기획부터 코드까지 다양한 작업을 예로 제시
  * 2026-12-14 | Smith 표기 적용 | AI 파트너의 사용자용 이름 통일
  * 2026-12-14 | 랜딩을 shadcn Card와 Button으로 교체 | 소개 문구와 로그인 동작은 유지
+ * 2026-12-14 | 세션 없을 때 로그인 버튼 표시 | 통합인증 시작을 설정 여부와 분리
  */
 export function Landing(props: {
   loginHref: string;
-  loginReady: boolean;
   notice: string | null;
   dormant: boolean;
   centralUnconfirmed: boolean;
@@ -25,7 +25,7 @@ export function Landing(props: {
 }) {
   const startAction = props.reauthCsrf ? (
     <form action="/auth/reauthenticate" method="post"><input type="hidden" name="csrf" value={props.reauthCsrf} /><Button className="h-10" type="submit">EnjoyID에서 다시 인증하기</Button></form>
-  ) : props.loginReady ? <Button asChild className="h-10"><a href={props.loginHref}>EnjoyID로 시작하기 <span aria-hidden="true">↗</span></a></Button> : null;
+  ) : <Button asChild className="h-10"><a href={props.loginHref}>EnjoyID로 시작하기 <span aria-hidden="true">↗</span></a></Button>;
   return (
     <main className="mx-auto flex w-full max-w-5xl flex-col gap-16 px-4 py-10 max-[390px]:px-3">
       <section className="grid items-center gap-8 lg:grid-cols-2" aria-labelledby="landing-title">
@@ -34,7 +34,7 @@ export function Landing(props: {
           <h1 id="landing-title" className="mb-6 text-4xl leading-tight font-semibold sm:text-5xl">혼자 시작한 일도,<br /><span className="text-primary">함께 고민하면</span><br />길이 보이니까.</h1>
           <p className="max-w-[34em] text-lg leading-relaxed text-muted-foreground"><strong className="text-foreground">당신의 AI 파트너, Smith(스미스)를 만나보세요.</strong><br />메모 한 줄을 기획안으로 다듬을 때도, 첫 화면을 설계하고 코드를 고칠 때도. 다음에 할 일을 함께 고민할 Smith를 준비하고 있습니다.</p>
           <div className="mt-6 flex flex-wrap items-center gap-3 max-[390px]:[&_a]:w-full max-[390px]:[&_button]:w-full max-[390px]:[&_form]:w-full">
-            {startAction ?? <p className="text-sm text-muted-foreground">로그인 연결을 준비하고 있습니다.</p>}
+            {startAction}
             <Button asChild variant="link" className="h-10 px-0"><a href="#possibilities">DevForge 알아보기 <span aria-hidden="true">↓</span></a></Button>
             {props.devSession ? <form action="/api/dev-session" method="post"><Button className="h-10" variant="outline" type="submit">개발 세션으로 화면 확인</Button></form> : null}
           </div>
@@ -91,7 +91,7 @@ export function Landing(props: {
         <p className="text-xs font-semibold tracking-[0.15em] text-primary">BUILD WHAT COMES NEXT</p>
         <h2 id="closing-title" className="text-3xl font-semibold sm:text-4xl">다음 아이디어를,<br />Smith와 구체화하세요.</h2>
         <p className="leading-relaxed text-muted-foreground">일터에서 맡은 일부터 혼자 시작한 프로젝트까지.<br />당신이 만들고 싶은 것에서 시작합니다.</p>
-        {startAction ?? <Button asChild variant="link" className="h-10 px-0"><a href="#availability-heading">현재 제공 범위 확인하기 ↑</a></Button>}
+        {startAction}
         <p className="text-sm text-muted-foreground">프리뷰에서는 현재 구현된 화면과 설정을 확인할 수 있습니다.</p>
       </section>
       <footer className="flex flex-wrap justify-between gap-3 border-t pt-6 text-sm text-muted-foreground"><span>DevForge</span><span>내 프로젝트를 위한 AI 파트너 Smith</span></footer>

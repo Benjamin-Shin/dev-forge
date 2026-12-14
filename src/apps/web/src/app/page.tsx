@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { configFromEnv, currentState } from "@/server/current";
 import { sampleAdminLoginAllowed } from "@/domain/identity";
-import { allowNotice, noticeText, readSsoConfig } from "@/domain/sso";
+import { allowNotice, noticeText } from "@/domain/sso";
 import { needsFreshCard } from "@/domain/approval";
 import { ruleCardView } from "@/domain/memory";
 import { Landing } from "@/ui/landing";
@@ -22,6 +22,7 @@ import { Textarea } from "@/components/ui/textarea";
  * 2026-12-14 | 세션 없을 때 랜딩 | EnjoyID 로그인과 적용 기술을 같은 화면에 표시
  * 2026-12-14 | Smith 표기 적용 | AI 파트너의 사용자용 이름 통일
  * 2026-12-14 | 대화 화면을 shadcn으로 교체 | 카드·버튼·입력을 공통 컴포넌트로 표시
+ * 2026-12-14 | 세션 없을 때 로그인 버튼 | 통합인증 진입을 항상 표시
  */
 export default async function MainPage({ searchParams }: { searchParams: Promise<{ notice?: string; central?: string }> }) {
   const state = await currentState();
@@ -32,7 +33,6 @@ export default async function MainPage({ searchParams }: { searchParams: Promise
     return (
       <Landing
         loginHref={loginHref}
-        loginReady={readSsoConfig(process.env).ok}
         notice={notice ? noticeText(notice) : null}
         dormant={notice === "account_dormant"}
         centralUnconfirmed={query.central === "unconfirmed"}

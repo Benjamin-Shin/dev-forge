@@ -5,7 +5,7 @@ import "@fontsource/noto-sans-kr/600.css";
 import "@fontsource/noto-sans-kr/700.css";
 import "./globals.css";
 import { currentState } from "@/server/current";
-import { readSsoConfig, safeNextPath } from "@/domain/sso";
+import { safeNextPath } from "@/domain/sso";
 import Link from "next/link";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
@@ -46,6 +46,7 @@ function NavLink({ href, current, children }: { href: string; current?: "page"; 
  * 2026-12-14 | 중앙 관리자일 때만 관리 링크 | OTP가 필요하면 그 화면에서 핸드오프
  * 2026-12-14 | 본문 글꼴을 Noto Sans KR로 변경 | 한글 가독성
  * 2026-12-14 | 상단을 shadcn Button으로 교체 | 화면 컴포넌트를 한 체계로 맞춤
+ * 2026-12-14 | 세션 없을 때 EnjoyID 로그인 버튼 | 설정 확인 전에 통합인증 진입을 숨기지 않음
  */
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const state = await currentState();
@@ -78,10 +79,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                   <Button type="submit" name="scope" value="central" variant="outline" className="h-9 border-white/25 bg-transparent text-[#f5f7fb] hover:bg-white/10 hover:text-white">EnjoyID 로그아웃</Button>
                 </form>
               </>
-            ) : readSsoConfig(process.env).ok ? (
-              <NavLink href="/auth/login">EnjoyID 로그인</NavLink>
             ) : (
-              <span className="text-sm text-[#f5f7fb]/70">세션 없음</span>
+              <Button asChild variant="outline" className="h-9 border-white/25 bg-transparent text-[#f5f7fb] hover:bg-white/10 hover:text-white">
+                <Link href="/auth/login">EnjoyID 로그인</Link>
+              </Button>
             )}
           </nav>
         </header>
