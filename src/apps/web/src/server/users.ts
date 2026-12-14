@@ -36,7 +36,7 @@ export async function loadAccess(claim: MatchClaim): Promise<AccessLoad> {
         ],
       },
     });
-    const stored = rows.map(asStored);
+    const stored = rows.map((row: Parameters<typeof asStored>[0]): StoredUser | null => asStored(row));
     if (stored.some((row) => row === null)) return { kind: "conflict" };
     const known = stored.filter((row): row is StoredUser => row !== null);
     const match = matchServiceUser(known, claim);

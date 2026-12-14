@@ -8,7 +8,7 @@ alwaysApply: true
 DevForge는 이후 개발의 공통 실행 기반이다. 사용자는 프로젝트 대화에서 CTO와만 말한다. 역할 에이전트와 Core는 사용자와 직접 대화하지 않는다.
 
 - 저장 엔티티 이름은 `WorkGroup`이다. 화면에서는 프로젝트로 표시한다.
-- 스택은 TypeScript, yarn, Prisma, next-auth, PostgreSQL, Next.js 한 앱이다.
+- 스택은 TypeScript, yarn, Prisma, openid-client, PostgreSQL, Next.js 한 앱이다.
 - 앱과 실행기는 사용자 PC에서 함께 돈다. 대화와 승인 화면은 그 주소의 데스크탑·모바일 브라우저다.
 - 모든 조회는 현재 계정이 소유한 프로젝트로 제한한다. 다른 프로젝트의 대화, 기억, 큐, 승인을 섞지 않는다.
 

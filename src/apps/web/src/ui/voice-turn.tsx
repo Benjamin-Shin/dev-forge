@@ -1,12 +1,14 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
 
 /**
  * 사용자가 연 동안만 녹음하고, 끝나면 로컬 인식으로 보낸다.
  *
  * @history
  * 2026-12-14 | 최초 작성 | 상시 청취와 웨이크워드는 두지 않음
+ * 2026-12-14 | 마이크 버튼을 shadcn으로 교체 | 대화 화면과 같은 버튼 체계
  */
 export function VoiceTurn({ workGroupId }: { workGroupId: string }) {
   const recorderRef = useRef<MediaRecorder | null>(null);
@@ -71,10 +73,10 @@ export function VoiceTurn({ workGroupId }: { workGroupId: string }) {
 
   return (
     <>
-      <button className="ghost mic" type="button" aria-label="마이크" onClick={() => void toggle()}>
+      <Button className="h-10" variant={listening ? "secondary" : "outline"} type="button" aria-label="마이크" onClick={() => void toggle()}>
         {listening ? "듣는 중" : "마이크"}
-      </button>
-      {note ? <p className="voice-note">{note}</p> : null}
+      </Button>
+      {note ? <p className="text-sm text-muted-foreground">{note}</p> : null}
     </>
   );
 }

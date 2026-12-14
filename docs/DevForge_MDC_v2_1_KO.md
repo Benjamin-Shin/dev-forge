@@ -193,7 +193,7 @@ CTO 출력은 `clarify` 또는 `delegate`만 허용하고 서버가 스키마로
 ## 세션
 
 1. DevForge는 중앙 인증의 클라이언트다. EnjoyID에 DevForge 전용 클라이언트와 정확한 콜백·로그아웃 복귀 주소를 등록한다. 기존 관리자 포털의 클라이언트를 공유하지 않는다.
-2. NextAuth의 서버 측 연동을 사용한다. OIDC 연동 제안은 Authorization Code와 PKCE, state·nonce 검증을 전제로 한다. 실제 발급자와 지원 방식은 등록 정보로 확정한다. 서명, issuer, audience, 만료를 검증하고 issuer + subject로만 연결한다. 이메일은 표시·검색용이다.
+2. 서버는 openid-client로 Authorization Code와 PKCE, state·nonce를 검증한다. 실제 발급자와 지원 방식은 등록 정보로 확정한다. 서명, issuer, audience, 만료를 검증하고 issuer + subject로만 연결한다. 이메일은 표시·검색용이다.
 3. getCurrentUser()는 검증된 중앙 세션을 로컬 사용자 ID에 연결한다. 연결 키는 중앙 account.id다. 서비스 입장은 중앙이 확인한 서비스 관리자 Role로 분기한다. 로컬에서 역할을 부여하거나 바꾸지 않는다. 세션 응답에 Role이 확인되기 전에는 입장을 넓히지 않고, 이 설치본에 이미 묶인 account.id만 연다.
 4. 로그아웃 요청은 CSRF를 검증한 뒤 로컬 세션과 갱신 권한을 폐기하고 EnjoyID의 공식 종료 절차로 이동한다. 복귀 주소는 사전 등록 목록만 허용한다. 중앙 종료 실패 시 로컬은 종료하고 중앙 상태 미확인 및 재시도 버튼을 표시한다. 다른 서비스 전체 로그아웃을 보장하지 않는다.
 5. 브라우저에는 HttpOnly 세션 쿠키만 유지한다. 운영은 HTTPS를 전제로 한다. ID 토큰을 API 권한으로 사용하지 않는다. 토큰·인증 코드·중앙 키는 브라우저 저장소, 모델, MCP, 로그로 보내지 않는다.
@@ -217,7 +217,7 @@ CTO 출력은 `clarify` 또는 `delegate`만 허용하고 서버가 스키마로
 DevForge는 이후 개발의 공통 실행 기반이다. 사용자는 프로젝트 대화에서 CTO와만 말한다. 역할 에이전트와 Core는 사용자와 직접 대화하지 않는다.
 
 - 저장 엔티티 이름은 `WorkGroup`이다. 화면에서는 프로젝트로 표시한다.
-- 스택은 TypeScript, yarn, Prisma, next-auth, PostgreSQL, Next.js 한 앱이다.
+- 스택은 TypeScript, yarn, Prisma, openid-client, PostgreSQL, Next.js 한 앱이다.
 - 앱과 실행기는 사용자 PC에서 함께 돈다. 대화와 승인 화면은 그 주소의 데스크탑·모바일 브라우저다.
 - 모든 조회는 현재 계정이 소유한 프로젝트로 제한한다. 다른 프로젝트의 대화, 기억, 큐, 승인을 섞지 않는다.
 

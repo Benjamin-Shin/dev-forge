@@ -6,12 +6,14 @@ import { startAdminMfa } from "@/server/handoff";
 import { SESSION_COOKIE } from "@/server/http-cookie";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 /**
  * 이번 중앙 세션이 관리자이고 OTP가 끝난 경우에만 연다.
  *
  * @history
  * 2026-12-14 | 최초 작성 | 로컬 역할로 중앙 OTP를 우회하지 않음
+ * 2026-12-14 | 안내를 shadcn Alert로 표시 | 권한 판정은 그대로
  */
 export default async function AdminPage() {
   const state = await currentState();
@@ -34,9 +36,11 @@ export default async function AdminPage() {
     const gate = central.kind === "ok" ? centralAdminGate(central) : "unavailable";
     if (gate !== "admin") {
       return (
-        <main className="stack">
-          <h1>관리</h1>
-          <p>OTP 이후에도 중앙 관리자 권한이 확인되지 않았습니다.</p>
+        <main className="mx-auto w-full max-w-3xl px-4 py-8">
+          <Alert>
+            <AlertTitle>관리</AlertTitle>
+            <AlertDescription>OTP 이후에도 중앙 관리자 권한이 확인되지 않았습니다.</AlertDescription>
+          </Alert>
         </main>
       );
     }
@@ -44,9 +48,11 @@ export default async function AdminPage() {
   }
   if (state.centralAdmin !== "admin") {
     return (
-      <main className="stack">
-        <h1>관리</h1>
-        <p>중앙 세션에서 관리자 권한이 확인되지 않았습니다. 로컬에 저장된 역할로는 열 수 없습니다.</p>
+      <main className="mx-auto w-full max-w-3xl px-4 py-8">
+        <Alert>
+          <AlertTitle>관리</AlertTitle>
+          <AlertDescription>중앙 세션에서 관리자 권한이 확인되지 않았습니다. 로컬에 저장된 역할로는 열 수 없습니다.</AlertDescription>
+        </Alert>
       </main>
     );
   }
@@ -55,9 +61,11 @@ export default async function AdminPage() {
 
 function adminReady() {
   return (
-    <main className="stack">
-      <h1>관리</h1>
-      <p>이번 중앙 세션이 관리자이고 OTP가 끝나 있습니다. 사용자 검색과 역할 변경은 하지 않습니다.</p>
+    <main className="mx-auto w-full max-w-3xl px-4 py-8">
+      <Alert>
+        <AlertTitle>관리</AlertTitle>
+        <AlertDescription>이번 중앙 세션이 관리자이고 OTP가 끝나 있습니다. 사용자 검색과 역할 변경은 하지 않습니다.</AlertDescription>
+      </Alert>
     </main>
   );
 }
