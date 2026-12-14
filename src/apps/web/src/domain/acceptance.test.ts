@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { acceptCallback, operationalLoginAllowed, sampleAdminLoginAllowed } from "@/domain/identity";
-import { canOpenAdmin, visibleWorkGroups } from "@/domain/access";
+import { classificationExpiresApprovals, visibleProjectIds } from "@/domain/access";
 import { selectNextCall, validateProfile, type StoredProfile } from "@/domain/models";
 import { acceptDelegate, readyKeys } from "@/domain/planner";
 import { dollarsToMicros, formatUsage, reserve, settle } from "@/domain/budget";
 import { claimSlots, recommendedSlots } from "@/domain/slots";
-import { applyMemoryOp, compress, markdownFrom, modelContext, type RawMessage } from "@/domain/memory";
+import { activateWorkingRule, applyMemoryOp, compress, expireProposedRules, keepRuleAfterExportDecline, markdownFrom, modelContext, proposeWorkingRule, ruleCardView, ruleWritePath, rulesForAccount, type RawMessage } from "@/domain/memory";
 import { chatApprovalInvokesTool, decideCard, needsFreshCard, resetPolicies, setManual, toolCallsAfterFailures, type ToolCard } from "@/domain/approval";
 import { reviewChange, sha256 } from "@/domain/patch";
 import { folderChangeExpiresApprovals, resolveInside } from "@/domain/workspace";
@@ -13,7 +13,7 @@ import { callAllowed, mcpLinksUnchanged } from "@/domain/mcp";
 import { chatStartsExperiment, defaultEvolutionMode, observeDuplicates, releaseFromExperimentApproval, screenTokens } from "@/domain/evolution";
 import { costOf, eventsAfter } from "@/domain/events";
 import { leaseExpiryRestarts, recoverPrepared } from "@/domain/recovery";
-import { selectContext } from "@/domain/context";
+import { compressorDecision, contextManifest, defaultShrinkSwitch, selectContext, shrinkLatestTool } from "@/domain/context";
 import { goalComplete, testNotExecuted } from "@/domain/evidence";
 import { indexFunctions, lookup } from "@/domain/symbols";
 import { claimOne, recordFailure } from "@/domain/execution";
@@ -41,24 +41,15 @@ describe("DevForge 인수", () => {
     expect(sampleAdminLoginAllowed({ nodeEnv: "production", allowFakeAuth: true })).toBe(false);
   });
 
-  it("그룹 합집합으로만 프로젝트가 보인다", () => {
-    const user = { id: "u", role: "ADMIN" as const, status: "active" as const };
-    const groups = [
-      { id: "A", status: "stopped" as const, version: 1 },
-      { id: "B", status: "active" as const, version: 1 },
+  it("자기 account.id의 프로젝트만 보인다", () => {
+    const projects = [
+      { id: "p", ownerDirectoryId: "account-1", classification: "personal" as const },
+      { id: "q", ownerDirectoryId: "account-2", classification: "company" as const },
     ];
-    const members = [
-      { groupId: "A", userId: "u" },
-      { groupId: "B", userId: "u" },
-    ];
-    const grants = [
-      { groupId: "A", workGroupId: "p" },
-      { groupId: "B", workGroupId: "p" },
-    ];
-    expect(visibleWorkGroups(user, groups, members, grants)).toEqual(["p"]);
-    groups[1]!.status = "stopped";
-    expect(visibleWorkGroups(user, groups, members, grants)).toEqual([]);
-    expect(canOpenAdmin({ id: "user", role: "USER", status: "active" })).toBe(false);
+    expect(visibleProjectIds("account-1", projects)).toEqual(["p"]);
+    expect(visibleProjectIds("account-2", projects)).toEqual(["q"]);
+    expect(visibleProjectIds("", projects)).toEqual([]);
+    expect(classificationExpiresApprovals()).toBe(false);
   });
 
   it("프로필은 비밀 없이 저장되고 전송 허용이 없으면 API를 호출하지 않는다", () => {
@@ -152,6 +143,113 @@ describe("DevForge 인수", () => {
     expect(markdownFrom(rows, "p")).not.toContain("sk-");
   });
 
+  it("지속 선호는 승인 뒤에만 역할 입력에 있고 규칙마다 결정이 필요하다", () => {
+    const once = { action: "add" as const, workGroupId: "p", kind: "preference" as const, body: "이번만 테스트 건너뛰어" };
+    expect(proposeWorkingRule([], once).created).toBe(0);
+    expect(applyMemoryOp([], once)).toHaveLength(1);
+    const durable = { action: "add" as const, workGroupId: "p", kind: "preference" as const, durable: true, topicKey: "package-manager", scope: "project" as const, sourceMessageId: "m1", body: "항상 yarn만 써" };
+    expect(applyMemoryOp([], durable)).toHaveLength(0);
+    const proposed = proposeWorkingRule([], durable);
+    expect(proposed.created).toBe(1);
+    expect(proposeWorkingRule(proposed.rules, durable).created).toBe(0);
+    expect(proposeWorkingRule([], { ...durable, body: "항상 키는 sk-live-secret" }).created).toBe(0);
+    expect(modelContext({ workGroupId: "p", rows: [], rules: proposed.rules, summary: "", messages: [] }).rules).toEqual([]);
+    const approved = activateWorkingRule(proposed.rules, proposed.rules[0].id, true);
+    const again = activateWorkingRule(approved.rules, proposed.rules[0].id, true);
+    expect(approved.decisions).toBe(1);
+    expect(again.decisions).toBe(0);
+    const context = modelContext({ workGroupId: "p", rows: [], rules: approved.rules, summary: "", messages: [] });
+    expect(context.rules).toEqual(["항상 yarn만 써"]);
+    const messages: RawMessage[] = Array.from({ length: 21 }, (_, i) => ({ id: `m${i + 1}`, workGroupId: "p", body: `본문${i + 1}`, compressed: false }));
+    const summarized = compress(messages, new Map());
+    expect(modelContext({ workGroupId: "p", rows: [], rules: approved.rules, summary: summarized.summary, messages: summarized.messages }).rules).toEqual(context.rules);
+    const next = proposeWorkingRule(approved.rules, { ...durable, sourceMessageId: "m2", body: "항상 pnpm만 써" });
+    const replaced = activateWorkingRule(next.rules, next.rules.find((rule) => rule.status === "proposed")!.id, true);
+    expect(approved.decisions + replaced.decisions).toBe(2);
+    expect(replaced.rules.filter((rule) => rule.status === "active")).toHaveLength(1);
+    expect(replaced.rules.some((rule) => rule.status === "replaced")).toBe(true);
+    const edited = approved.rules.map((rule) => (rule.status === "active" ? { ...rule, userEdited: true } : rule));
+    const blocked = proposeWorkingRule(edited, { ...durable, sourceMessageId: "m3", body: "항상 npm만 써" });
+    expect(blocked.rules.some((rule) => rule.status === "declined")).toBe(true);
+    expect(blocked.rules.find((rule) => rule.status === "active")?.body).toBe("항상 yarn만 써");
+    expect(expireProposedRules(proposed.rules, false).every((rule) => rule.status === "expired")).toBe(true);
+    const card = ruleCardView(approved.rules[0]);
+    expect(card.operation).toBe("rule.activate");
+    expect(card.reservationMicros).toBe(0);
+    expect(card.confirmedMicros).toBe(null);
+    expect(card.paths).toBe("");
+    expect(card.futureRoleInput).toBe(true);
+    const active = approved.rules[0];
+    const write = ruleWritePath(active);
+    expect(write.ok ? write.path : "").toBe("WORKING_RULES.md");
+    expect(keepRuleAfterExportDecline(active).status).toBe("active");
+    expect(ruleWritePath({ ...active, scope: "account" }).ok).toBe(false);
+    const projects = [{ id: "p", ownerDirectoryId: "account-1", classification: "personal" as const }];
+    expect(rulesForAccount("account-2", projects, approved.rules)).toEqual([]);
+    expect(rulesForAccount("account-1", projects, approved.rules)).toHaveLength(1);
+    resetPolicies();
+    const first: ToolCard = { id: "r1", effect: "rule", approved: false, calls: 0 };
+    const second: ToolCard = { id: "r2", effect: "rule", approved: false, calls: 0 };
+    expect(decideCard({ card: first, roleId: "core", toolId: "rule.activate", revision: 1, path: "", accept: true }).auto).toBe(false);
+    expect(needsFreshCard("rule", "core|rule.activate|1|", false)).toBe(true);
+    decideCard({ card: second, roleId: "core", toolId: "rule.activate", revision: 1, path: "", accept: true });
+    expect(first.calls + second.calls).toBe(2);
+  });
+
+  it("도구 결과 압축은 기본 꺼짐이고 통과율이 떨어지면 켜지지 않는다", () => {
+    expect(defaultShrinkSwitch()).toEqual({ json: false, search: false, log: false, diff: false, file: false });
+    const json = JSON.stringify(Array.from({ length: 6 }, (_, i) => ({ id: i, note: "n".repeat(40), ...(i === 2 ? { error: "boom" } : {}) })));
+    const prior = "PREFIX";
+    const off = shrinkLatestTool({ transport: "api", role: "perform", kind: "json", enabled: false, text: json, prior });
+    expect(off.applied).toBe(0);
+    expect(off.text).toBe(json);
+    const cli = shrinkLatestTool({ transport: "official-cli", role: "perform", kind: "json", enabled: true, text: json, prior });
+    expect(cli.applied).toBe(0);
+    expect(shrinkLatestTool({ transport: "api", role: "cto", kind: "json", enabled: true, text: json, prior }).applied).toBe(0);
+    const evidence = shrinkLatestTool({ transport: "local-http", role: "verify", kind: "json", enabled: true, text: json, evidence: true, prior });
+    expect(evidence.text).toBe(json);
+    const shrunk = shrinkLatestTool({ transport: "local-http", role: "perform", kind: "json", enabled: true, text: json, prior });
+    expect(shrunk.applied).toBe(1);
+    expect(shrunk.prior).toBe(prior);
+    expect(shrunk.text).toContain("\"count\":6");
+    expect(shrunk.text).toContain("boom");
+    expect(shrunk.storedBody).toContain("boom");
+    expect(shrunk.confirmedTokens).toBe(null);
+    expect(shrunk.callStatus).toBe("unchanged");
+    const broken = "{".repeat(240);
+    const failed = shrinkLatestTool({ transport: "api", role: "verify", kind: "json", enabled: true, text: broken, prior });
+    expect(failed.failed).toBe(true);
+    expect(failed.text).toBe(broken);
+    expect(failed.callStatus).toBe("unchanged");
+    const fileText = "export const value = 1;\n".repeat(20);
+    const file = shrinkLatestTool({ transport: "api", role: "repair", kind: "file", enabled: true, text: fileText, relativePath: "src/a.ts", prior });
+    expect(file.storedBody).toBe(null);
+    expect(file.text).toContain("src/a.ts");
+    expect(file.text).toContain(sha256(fileText));
+    const search = shrinkLatestTool({ transport: "api", role: "perform", kind: "search", enabled: true, text: `src/a.ts:10: hit\n${"noise ".repeat(40)}\nsrc/b.ts:2: hit`, prior });
+    expect(search.text).toContain("src/a.ts:10");
+    expect(search.text).not.toContain("noise");
+    const logged = shrinkLatestTool({ transport: "api", role: "perform", kind: "log", enabled: true, text: `info ${"step ".repeat(80)}\nERROR disk full\ninfo tail`, prior });
+    expect(logged.text).toContain("ERROR disk full");
+    expect(logged.text).toContain("info tail");
+    expect(logged.text).not.toContain("step step");
+    const diff = shrinkLatestTool({ transport: "api", role: "perform", kind: "diff", enabled: true, text: `diff --git a/a.ts b/a.ts\nindex 111..222\n--- a/a.ts\n+++ b/a.ts\n@@ -1 +1 @@\n context ${"c".repeat(200)}\n-old\n+new`, prior });
+    expect(diff.text).toContain("diff --git");
+    expect(diff.text).toContain("+new");
+    expect(diff.text).not.toContain("index");
+    const dropped = compressorDecision({ baselinePassRate: 1, nextPassRate: 0.8, baselineRetries: 1, nextRetries: 1, estimateTokens: 1000, confirmedTokens: null });
+    expect(dropped.enabled).toBe(false);
+    expect(dropped.confirmedTokens).toBe(null);
+    expect(compressorDecision({ baselinePassRate: 1, nextPassRate: 1, baselineRetries: 1, nextRetries: 3, estimateTokens: 100, confirmedTokens: 4 }).enabled).toBe(false);
+    const kept = compressorDecision({ baselinePassRate: 1, nextPassRate: 1, baselineRetries: 1, nextRetries: 1, estimateTokens: 1000, confirmedTokens: null });
+    expect(kept.enabled).toBe(true);
+    expect(kept.confirmedTokens).toBe(null);
+    expect(kept.estimateTokens).not.toBe(kept.confirmedTokens);
+    const manifest = contextManifest({ workGroupId: "p", roleId: "perform", profileId: "api", source: "tool", compressor: "json", estimateBefore: 100, estimateAfter: 40, confirmedTokens: null, excluded: [{ id: "design", reason: "principle" }] });
+    expect(manifest.confirmedTokens).toBe(null);
+    expect(manifest.estimateAfter).toBe(40);
+  });
+
   it("채팅 승인은 도구를 호출하지 않고 결제와 삭제는 매번 카드가 필요하다", () => {
     resetPolicies();
     expect(chatApprovalInvokesTool("승인")).toBe(false);
@@ -174,12 +272,12 @@ describe("DevForge 인수", () => {
     let running = 0;
     let claimed = 0;
     for (let i = 0; i < 4; i += 1) {
-      const next = claimSlots({ mode: "parallel", groupCap: 4, slotBudget: 2, running, waitingApproval: 0 });
+      const next = claimSlots({ mode: "parallel", projectCap: 4, slotBudget: 2, running, waitingApproval: 0 });
       running = next.running;
       if (next.claimed) claimed += 1;
     }
     expect(claimed).toBe(2);
-    expect(claimSlots({ mode: "sequential", groupCap: 4, slotBudget: 8, running: 1, waitingApproval: 0 }).claimed).toBe(false);
+    expect(claimSlots({ mode: "sequential", projectCap: 4, slotBudget: 8, running: 1, waitingApproval: 0 }).claimed).toBe(false);
     const tasks = [{ id: "t", version: 1, status: "queued" as const, failureCount: 0 }];
     expect(claimOne(tasks, "t", 1)).toBe(true);
     expect(claimOne(tasks, "t", 1)).toBe(false);

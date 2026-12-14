@@ -4,7 +4,7 @@ import { defaultEvolutionMode } from "@/domain/evolution";
 
 export default async function EvolutionPage() {
   const state = await currentState();
-  if (!state.user) redirect("/");
+  if (!state.user) redirect(state.notice ? `/?notice=${state.notice}` : "/");
   const mode = state.evolutionMode || defaultEvolutionMode();
   return (
     <main className="stack">

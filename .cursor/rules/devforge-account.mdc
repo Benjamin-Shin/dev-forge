@@ -1,0 +1,29 @@
+---
+description: DevForge v2.1 · 계정과 프로젝트 구분 · P0
+alwaysApply: true
+---
+
+# 계정과 프로젝트 구분 · P0
+
+한 사람이 자기 프로젝트에서 AI 에이전트와 일한다. 사용자를 여러 명 묶거나 로컬에서 권한을 나눠 주는 기능은 두지 않는다.
+
+## 데이터 모델
+
+| 엔티티 | 필드와 제약 |
+|---|---|
+| DevForgeUser | id, issuer, subject, directoryId, displayName. (issuer, subject) 고유. directoryId는 중앙 account.id |
+| WorkGroup | 기존 프로젝트 필드에 classification(`company` 또는 `personal`), ownerDirectoryId를 둔다 |
+
+`UserGroup`, `UserGroupMember`, `GroupProjectGrant`는 만들지 않는다. 회사와 개인은 프로젝트의 구분 값이다. 구분 변경은 승인을 만료하거나 프로젝트를 닫지 않는다.
+
+## 접근
+
+- 서비스 입장은 성공한 중앙 세션으로 연다. 첫 성공 로그인에서 account.id 프로필을 만들 수 있다. 관리자 화면은 serviceRole이 admin이고 adminMfaRequired가 false일 때만 연다. 그 판정은 요청마다 중앙 응답으로 하고 로컬에 고정하지 않는다.
+- serviceRole이 member이면 중앙 관리자를 상속하지 않는다. 사용자 연결, 중지, 그룹 배정 화면은 만들지 않는다. OTP가 필요하면 /admin에서 중앙 핸드오프로 보내고, 돌아온 뒤 중앙 세션을 다시 확인한다.
+- 보이는 프로젝트는 ownerDirectoryId가 그 account.id인 프로젝트뿐이다. 다른 계정의 대화, 기억, 큐, 승인, 산출물은 거절한다.
+- 같은 계정이 프로젝트를 전환하면 이전 프로젝트의 카드와 이벤트를 닫는다. 예산, 큐, 폴더, 외부 전송은 프로젝트 설정과 이 PC의 실행기 예산이 결정한다.
+- 중앙 세션이 끝나거나 계정이 정지·휴면이면 대기 승인을 만료하고 구독을 끊는다. 구분 값 변경으로는 만료하지 않는다.
+
+## 인수 시나리오 · ACCOUNT
+
+다른 account.id의 프로젝트는 목록에 없다. 구분을 바꿔도 대기 승인 건수는 그대로다. 운영 설정이 없으면 샘플 계정으로 들어오지 않는다.

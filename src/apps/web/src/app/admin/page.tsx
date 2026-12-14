@@ -1,41 +1,63 @@
-import { notFound } from "next/navigation";
-import { adminAllowed, currentState } from "@/server/current";
+import { centralAdminGate, classifyCentralResponse, isLocalSession, readSsoConfig } from "@/domain/sso";
+import { openJson } from "@/server/cookie-box";
+import { currentState } from "@/server/current";
+import { enjoyCall } from "@/server/enjoy-api";
+import { startAdminMfa } from "@/server/handoff";
+import { SESSION_COOKIE } from "@/server/http-cookie";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 
-const rows = [
-  { name: "연결된 사용자 없음", groups: "0", status: "검색 결과 없음과 구분" },
-];
-
+/**
+ * 이번 중앙 세션이 관리자이고 OTP가 끝난 경우에만 연다.
+ *
+ * @history
+ * 2026-12-14 | 최초 작성 | 로컬 역할로 중앙 OTP를 우회하지 않음
+ */
 export default async function AdminPage() {
   const state = await currentState();
-  if (!state.user || !adminAllowed(state.user)) notFound();
+  if (!state.user) redirect("/auth/login");
+  if (state.centralAdmin === "mfa") {
+    const sso = readSsoConfig(process.env);
+    const jar = await cookies();
+    const opened = sso.ok ? openJson<unknown>(jar.get(SESSION_COOKIE)?.value ?? "", sso.config.authSecret) : null;
+    if (!sso.ok || !isLocalSession(opened)) redirect("/?notice=central_unavailable");
+    const started = await startAdminMfa(sso.config, opened);
+    if (started.kind === "redirect") redirect(started.handoffUrl);
+    if (started.kind !== "recheck") redirect("/?notice=central_unavailable");
+    const again = await enjoyCall({
+      apiUrl: sso.config.apiUrl,
+      path: "session/current",
+      method: "GET",
+      accessToken: opened.accessToken,
+    });
+    const central = classifyCentralResponse(again.status, again.body);
+    const gate = central.kind === "ok" ? centralAdminGate(central) : "unavailable";
+    if (gate !== "admin") {
+      return (
+        <main className="stack">
+          <h1>관리</h1>
+          <p>OTP 이후에도 중앙 관리자 권한이 확인되지 않았습니다.</p>
+        </main>
+      );
+    }
+    return adminReady();
+  }
+  if (state.centralAdmin !== "admin") {
+    return (
+      <main className="stack">
+        <h1>관리</h1>
+        <p>중앙 세션에서 관리자 권한이 확인되지 않았습니다. 로컬에 저장된 역할로는 열 수 없습니다.</p>
+      </main>
+    );
+  }
+  return adminReady();
+}
+
+function adminReady() {
   return (
     <main className="stack">
       <h1>관리</h1>
-      <section className="panel">
-        <h2>사용자</h2>
-        <table className="admin-table">
-          <thead><tr><th>이름</th><th>그룹</th><th>상태</th></tr></thead>
-          <tbody>
-            {rows.map((row) => (
-              <tr key={row.name}><td>{row.name}</td><td>{row.groups}</td><td>{row.status}</td></tr>
-            ))}
-          </tbody>
-        </table>
-        <div className="admin-cards">
-          {rows.map((row) => (
-            <article key={row.name} className="panel"><strong>{row.name}</strong><p>{row.status}</p></article>
-          ))}
-        </div>
-        <p>통합사용자 검색은 중앙 API가 확인되기 전까지 미연결입니다.</p>
-      </section>
-      <section className="panel">
-        <h2>그룹</h2>
-        <p>중지와 삭제를 구분합니다. 빈 그룹만 삭제할 수 있습니다.</p>
-      </section>
-      <section className="panel">
-        <h2>변경 이력</h2>
-        <p>관리 이벤트만 표시합니다. 프로젝트 실행 이벤트는 여기에 없습니다.</p>
-      </section>
+      <p>이번 중앙 세션이 관리자이고 OTP가 끝나 있습니다. 사용자 검색과 역할 변경은 하지 않습니다.</p>
     </main>
   );
 }

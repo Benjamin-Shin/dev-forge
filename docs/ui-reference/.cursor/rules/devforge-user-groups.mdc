@@ -1,31 +1,10 @@
 ---
-description: DevForge v2.1 · DevForge 사용자·그룹·프로젝트 권한 · P0
-alwaysApply: true
+description: 대체됨 · 계정과 프로젝트 구분
+alwaysApply: false
 ---
 
-# DevForge 사용자·그룹·프로젝트 권한 · P0
+# 대체됨
 
-## 데이터 모델
+이 파일의 사용자 그룹 규칙은 D19로 대체되었다. 적용 기준은 저장소 `.cursor/rules/devforge-account.mdc`다.
 
-| 엔티티 | 필드와 제약 |
-|---|---|
-| DevForgeUser | id, issuer, subject, directoryId, displayName, role, status, accessVersion. (issuer, subject) 고유 |
-| UserGroup | id, name, normalizedName 고유, status, version, createdAt |
-| UserGroupMember | groupId + userId 복합 고유 |
-| GroupProjectGrant | groupId + workGroupId 복합 고유 |
-| AdminAudit | eventId, actorId, action, targetType, targetId, before, after, result, occurredAt, requestId |
-
-## 권한 계산
-
-- 서비스 역할은 ADMIN과 USER로 시작한다. ADMIN만 통합사용자 조회·연결, 서비스 중지·재개, 그룹 CRUD, 역할·소속·프로젝트 연결 변경, 관리 이력 열람을 수행한다. 그룹별 관리자 역할은 현 단계에 두지 않는다.
-- 유효 프로젝트는 중앙 및 로컬 활성 사용자가 속한 활성 그룹들의 연결 프로젝트 합집합이다. 그룹 0개이면 프로젝트 0개다. ADMIN도 동일한 필터를 적용한다. 서비스 관리 권한과 프로젝트 작업 승인 권한은 별개다.
-- 그룹은 프로젝트 멤버 자격만 부여한다. 도구·폴더·예산·승인 검사는 별도로 모두 통과해야 한다. 프로젝트 접근은 서버가 판정하고 클라이언트가 보낸 그룹 목록을 신뢰하지 않는다.
-- 그룹 중지는 연결을 보존한다. 삭제는 중지 후 구성원과 프로젝트가 없는 경우에만 허용한다. 그룹 삭제는 중앙 계정·프로젝트·대화·산출물 삭제로 이어지지 않는다.
-- 관리자 자신의 역할 강등과 이용 중지를 차단한다. 최초 관리자는 설치자가 확인한 issuer + subject를 일회성으로 등록한다. 첫 로그인 사용자에게 자동 권한을 주지 않는다. 마지막 활성 관리자 제거는 동시 요청에서도 트랜잭션으로 막는다.
-- 변경은 version 비교, 권한 변경, 영향 사용자 accessVersion 증가, 감사 이벤트 기록을 한 트랜잭션에서 처리한다. 권한 축소 시 세션·구독·캐시·큐·대기 승인을 재검사한다. 사용자 중지 시 모든 DevForge 세션을 폐기한다.
-
-## 이관과 인수 기준
-
-1. 기존 프로젝트마다 이관 그룹을 만들고 검증된 중앙 식별자가 있는 멤버만 연결한다. 샘플 ID는 운영으로 옮기지 않는다.
-2. 사용자별 이관 전후 프로젝트 차이를 출력한다. 우발적 확대는 0건이어야 하며 미매핑은 관리자 확인 대상으로 남긴다. 검토 후 기존 직접 권한 조회를 종료한다.
-3. 그룹 A와 B가 동일 프로젝트를 허용하면 A를 중지해도 B의 권한이 남는다. B도 중지하면 직접 URL·API·SSE·워커에서 모두 거절된다. 서비스 중지는 EnjoyID 계정에 영향을 주지 않는다.
+한 계정이 자기 프로젝트를 소유한다. 회사와 개인은 프로젝트의 구분 값이고 접근 권한이 아니다.

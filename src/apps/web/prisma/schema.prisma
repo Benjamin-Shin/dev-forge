@@ -20,29 +20,6 @@ model DevForgeUser {
   @@unique([issuer, subject])
 }
 
-model UserGroup {
-  id             String   @id @default(cuid())
-  name           String
-  normalizedName String   @unique
-  status         String
-  version        Int      @default(1)
-  createdAt      DateTime @default(now())
-}
-
-model UserGroupMember {
-  groupId String
-  userId  String
-
-  @@id([groupId, userId])
-}
-
-model GroupProjectGrant {
-  groupId     String
-  workGroupId String
-
-  @@id([groupId, workGroupId])
-}
-
 model AdminAudit {
   eventId    String   @id @default(cuid())
   actorId    String
@@ -66,6 +43,8 @@ model WorkGroup {
   workspaceRoot     String?
   workspaceRevision Int     @default(0)
   designBody        String  @default("")
+  classification    String  @default("personal")
+  ownerDirectoryId  String?
 }
 
 model ModelProfile {
@@ -334,4 +313,42 @@ model EvolutionExperiment {
   failureCount      Int     @default(0)
   approvalId        String?
   releaseApprovalId String?
+}
+
+model WorkingRule {
+  id              String  @id @default(cuid())
+  workGroupId     String
+  scope           String
+  topicKey        String
+  body            String
+  status          String
+  sourceMessageId String
+  userEdited      Boolean @default(false)
+
+  @@unique([workGroupId, sourceMessageId, topicKey])
+}
+
+model ToolPayload {
+  id           String    @id @default(cuid())
+  workGroupId  String
+  sourceKind   String
+  relativePath String?
+  contentHash  String
+  body         String?
+  expiresAt    DateTime?
+
+  @@index([workGroupId])
+}
+
+model ContextManifest {
+  id              String @id @default(cuid())
+  workGroupId     String
+  roleId          String
+  profileId       String
+  source          String
+  compressor      String?
+  estimateBefore  Int
+  estimateAfter   Int
+  confirmedTokens Int?
+  excluded        String
 }

@@ -4,14 +4,20 @@ export function recommendedSlots(cpuCount: number, totalMemMb: number): number {
   return Math.max(1, Math.min(cpu, mem));
 }
 
+/**
+ * 실행 슬롯 하나를 잡는다.
+ *
+ * @history
+ * 2026-12-14 | 그룹 상한을 프로젝트 병렬 상한으로 변경 | 다중 사용자 그룹을 제거
+ */
 export function claimSlots(input: {
   mode: "sequential" | "parallel";
-  groupCap: number;
+  projectCap: number;
   slotBudget: number;
   running: number;
   waitingApproval: number;
 }): { running: number; claimed: boolean } {
-  const cap = input.mode === "sequential" ? 1 : Math.min(input.groupCap, input.slotBudget);
+  const cap = input.mode === "sequential" ? 1 : Math.min(input.projectCap, input.slotBudget);
   if (input.running >= cap) return { running: input.running, claimed: false };
   return { running: input.running + 1, claimed: true };
 }

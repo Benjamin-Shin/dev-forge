@@ -1,36 +1,37 @@
 import NextAuth from "next-auth";
-import { operationalLoginAllowed } from "@/domain/identity";
+import { readSsoConfig } from "@/domain/sso";
 
-const config = {
-  nodeEnv: process.env.NODE_ENV === "production" ? "production" as const : "development" as const,
-  issuer: process.env.ENJOYID_ISSUER,
-  clientId: process.env.ENJOYID_CLIENT_ID,
-  clientSecret: process.env.ENJOYID_CLIENT_SECRET,
-};
+/**
+ * NextAuth 기본 콜백은 등록된 redirect와 달라 세션을 만들지 않는다.
+ *
+ * @history
+ * 2026-12-14 | 최초 작성 | session/start 이전의 기본 세션 차단
+ */
+export function nextAuthMayCreateSession(): boolean {
+  return false;
+}
 
-const enabled = operationalLoginAllowed(config);
+const sso = readSsoConfig(process.env);
 
 export const { handlers, auth } = NextAuth({
-  providers: enabled
+  providers: sso.ok
     ? [
         {
           id: "enjoyid",
           name: "EnjoyID",
           type: "oidc",
-          issuer: process.env.ENJOYID_ISSUER,
-          clientId: process.env.ENJOYID_CLIENT_ID,
-          clientSecret: process.env.ENJOYID_CLIENT_SECRET,
+          issuer: sso.config.issuer,
+          clientId: sso.config.clientId,
+          clientSecret: sso.config.clientSecret,
           checks: ["pkce", "state", "nonce"],
+          authorization: { params: { scope: "openid email profile" } },
         },
       ]
     : [],
   session: { strategy: "jwt" },
   callbacks: {
-    async signIn({ profile, account }) {
-      const subject = profile?.sub;
-      const issuer = account?.provider === "enjoyid" ? process.env.ENJOYID_ISSUER : undefined;
-      if (!subject || !issuer) return false;
-      return true;
+    async signIn() {
+      return nextAuthMayCreateSession();
     },
   },
 });

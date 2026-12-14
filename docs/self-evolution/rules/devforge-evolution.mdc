@@ -9,7 +9,7 @@ alwaysApply: false
 
 DevForge 자체를 하나의 WorkGroup으로 지정한다. 사용자 소유 프로젝트를 학습 대상으로 자동 추가하지 않는다. 설정은 off, observe, experiment 세 단계이며 반영 권한은 어떤 모드에도 포함하지 않는다. 기본 off다. 관찰은 수동 시작하며 예약 실행은 별도 선택이다.
 
-유효 멤버십과 전용 권한을 함께 확인한다. inspect는 분석, approveExperiment는 실험 허가, approveRelease는 릴리스 판단이다. 모델·후보 프로세스·서비스 계정은 결정자가 될 수 없다. 소규모 운영에서 한 사람이 두 승인 역할을 맡더라도 각각 새로 결정한다.
+프로젝트 소유와 전용 권한을 함께 확인한다. inspect는 분석, approveExperiment는 실험 허가, approveRelease는 릴리스 판단이다. 모델·후보 프로세스·서비스 계정은 결정자가 될 수 없다. 소규모 운영에서 한 사람이 두 승인 역할을 맡더라도 각각 새로 결정한다.
 
 ### 상태 전이
 

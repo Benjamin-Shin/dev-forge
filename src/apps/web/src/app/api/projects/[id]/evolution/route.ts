@@ -1,25 +1,27 @@
 import { NextResponse } from "next/server";
-import { currentState } from "@/server/current";
+import { apiSession, attachSession } from "@/server/current";
 import { defaultEvolutionMode, observeDuplicates, releaseFromExperimentApproval } from "@/domain/evolution";
 
-export async function GET(_request: Request, context: { params: Promise<{ id: string }> }) {
-  const state = await currentState();
+export async function GET(request: Request, context: { params: Promise<{ id: string }> }) {
+  const gate = await apiSession(request, false);
+  if (!gate.ok) return gate.response;
   const { id } = await context.params;
-  if (!state.user || !state.projects.some((project) => project.id === id)) {
-    return NextResponse.json({ error: "forbidden" }, { status: 403 });
+  if (!gate.state.user || !gate.state.projects.some((project) => project.id === id)) {
+    return attachSession(NextResponse.json({ error: "forbidden" }, { status: 403 }), request, gate);
   }
-  return NextResponse.json({ mode: defaultEvolutionMode(), proposals: [] });
+  return attachSession(NextResponse.json({ mode: defaultEvolutionMode(), proposals: [] }), request, gate);
 }
 
 export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
-  const state = await currentState();
+  const gate = await apiSession(request, true);
+  if (!gate.ok) return gate.response;
   const { id } = await context.params;
-  if (!state.user || !state.projects.some((project) => project.id === id)) {
-    return NextResponse.json({ error: "forbidden" }, { status: 403 });
+  if (!gate.state.user || !gate.state.projects.some((project) => project.id === id)) {
+    return attachSession(NextResponse.json({ error: "forbidden" }, { status: 403 }), request, gate);
   }
   const body = (await request.json()) as { action?: string; approvalKind?: "experiment" | "release" };
   if (body.action === "release" && !releaseFromExperimentApproval(body.approvalKind ?? "experiment")) {
-    return NextResponse.json({ error: "experiment-approval-cannot-release" }, { status: 409 });
+    return attachSession(NextResponse.json({ error: "experiment-approval-cannot-release" }, { status: 409 }), request, gate);
   }
   if (body.action === "inspect") {
     const result = observeDuplicates({
@@ -31,7 +33,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
       ],
       existing: [],
     });
-    return NextResponse.json({ created: result.created, sourceWrites: result.sourceWrites, externalWrites: result.externalWrites });
+    return attachSession(NextResponse.json({ created: result.created, sourceWrites: result.sourceWrites, externalWrites: result.externalWrites }), request, gate);
   }
-  return NextResponse.json({ error: "not-a-decision" }, { status: 400 });
+  return attachSession(NextResponse.json({ error: "not-a-decision" }, { status: 400 }), request, gate);
 }
