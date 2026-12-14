@@ -1,0 +1,9 @@
+node_modules
+.next
+dist
+.prisma
+*.tsbuildinfo
+src/apps/web/prisma/dev.db
+.env
+.env.local
+*.log

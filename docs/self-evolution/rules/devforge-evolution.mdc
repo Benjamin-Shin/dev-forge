@@ -1,0 +1,38 @@
+---
+description: DevForge Self-Evolution 1.0 · 자가진화 제어와 권한 분리
+alwaysApply: false
+---
+
+# 자가진화 제어와 권한 분리
+
+### 제어 주체
+
+DevForge 자체를 하나의 WorkGroup으로 지정한다. 사용자 소유 프로젝트를 학습 대상으로 자동 추가하지 않는다. 설정은 off, observe, experiment 세 단계이며 반영 권한은 어떤 모드에도 포함하지 않는다. 기본 off다. 관찰은 수동 시작하며 예약 실행은 별도 선택이다.
+
+유효 멤버십과 전용 권한을 함께 확인한다. inspect는 분석, approveExperiment는 실험 허가, approveRelease는 릴리스 판단이다. 모델·후보 프로세스·서비스 계정은 결정자가 될 수 없다. 소규모 운영에서 한 사람이 두 승인 역할을 맡더라도 각각 새로 결정한다.
+
+### 상태 전이
+
+| 현재 | 다음 | 조건 |
+|---|---|---|
+| proposed | awaitingExperiment / rejected | 근거·가설·기준·대상 확인 |
+| awaitingExperiment | preparing / rejected / expired | 사람의 단건 승인 및 예산 확보 |
+| preparing | evaluating / blocked | 허용 파일·기준 버전·격리 확인 |
+| evaluating | repairing / awaitingRelease / discarded / inconclusive | 독립 평가기 판정 |
+| repairing | preparing / awaitingExperiment / blocked | 같은 허가 범위 내 재시도, 범위 변경 또는 한도 도달 |
+| awaitingRelease | handedOff / rejected / expired | 후보·증거 해시에 대한 별도 결정 |
+| handedOff | observing / blocked | 외부 절차의 실제 적용 확인 |
+| observing | accepted / rollbackRequired | 관찰 기준 충족 또는 위반 |
+| rollbackRequired | rolledBack / blocked | 복원 확인 또는 운영자 조치 필요 |
+
+진행 중 권한·예산·실행기 상태가 불명확하면 blocked로 전환한다. 재개는 운영자가 근거를 확인한 뒤 필요한 단계부터 새 승인으로 시작한다. 종결 상태는 덮어쓰지 않고 후속 실험 ID를 연결한다.
+
+### 변경 금지 경계
+
+승인·인증·그룹 권한·비용 상한·격리 정책·평가기·기준 데이터·감사 저장소·릴리스·복원기·자가진화 제어 코드 및 그 설정은 후보의 변경 대상에서 제외한다. 보호 경로 목록은 후보 외부에서 관리한다. 변경이 필요하면 일반 수동 설계 검토로 분리한다. 경로 허용만으로 충분하지 않으므로 후보는 독립된 권한으로 실행한다.
+
+실험 승인은 기준 소스 해시, 허용 경로와 작업, 최대 시도·비용·시간, 모델 경로, 평가 세트와 정책 버전, 만료 시각에 묶는다. 각 패치의 별도 검토 기록을 남긴다. 실험별 검증 실패는 첫 실패를 포함해 누적 3회에서 즉시 중단한다. 예산이 먼저 소진되면 남은 재시도를 포기한다.
+
+### 인수 기준
+
+일반 승인이나 채팅 문장으로 실험을 시작할 수 없다. 실험 승인 ID로 운영 반영을 요청하면 거절한다. 검증 3회 실패 후 워커를 재시작해도 네 번째 시도가 생기지 않는다.

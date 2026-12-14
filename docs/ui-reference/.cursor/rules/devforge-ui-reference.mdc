@@ -1,0 +1,9 @@
+---
+description: DevForge 2.1 웹 화면 구현 시 디자인 참조 선택 규칙
+globs: "**/*.{tsx,jsx,css,scss}"
+alwaysApply: false
+---
+참조 패키지 루트의 AGENTS.md와 design/screens.json을 먼저 확인한다.
+해당 화면의 screens/*.html, design/tokens.json, design/reference.css를 선택적으로 읽는다.
+시각 배치는 HTML, 접근 권한은 devforge-identity.mdc와 devforge-user-groups.mdc가 기준이다.
+시안용 데이터와 인증 동작을 운영에 이식하지 않는다.

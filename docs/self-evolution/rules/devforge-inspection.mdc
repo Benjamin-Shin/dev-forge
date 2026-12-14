@@ -1,0 +1,24 @@
+---
+description: DevForge Self-Evolution 1.0 · 자기 소스와 실행 기록 분석
+alwaysApply: false
+---
+
+# 자기 소스와 실행 기록 분석
+
+### 입력과 처리
+
+1. 승인된 WorkGroup, 소스 버전, 분석 기간을 고정한다. ExecutionEvent, ModelUsage, VerificationResult, FailureKnowledge와 CodeSymbol을 읽기 전용으로 조합한다.
+2. 작업 유형·모델 프로필·코드 버전·입력 규모별로 분리해 최초 성공률, 재시도율, 입력 토큰, 성공 건당 비용, 지연 시간, 누락률을 집계한다. 비어 있는 계측을 0으로 대체하지 않는다.
+3. TypeScript Compiler API로 변경 심볼과 영향받는 참조를 확인한다. 빌드나 플러그인을 실행하지 않는다. 실행 로그와 코드 위치의 상관관계는 가설로 표시한다.
+4. 동일 프로젝트·기준 버전·증상·심볼을 정규화한 fingerprint로 중복 제안을 병합한다. 버전이 바뀌면 재현을 다시 확인한다.
+5. 증거가 충분하지 않으면 추가 계측을 제안한다. 사용자 확인 없이 다른 프로젝트의 실행 내용을 가져오지 않는다.
+
+### 제안 데이터
+
+ImprovementProposal은 id, workGroupId, baselineHash, fingerprint, observationIds, observedMetric, sampleCount, missingCount, hypothesis, allowedPaths, expectedBenefit, risk, acceptanceCriteria, status를 가진다. 지표의 분모와 적은 표본에 대한 경고를 포함한다.
+
+예시 가설은 “같은 파일의 동일 범위가 여러 심볼 요청에 포함돼 입력이 증가한다”다. 중복 여부는 파일 버전과 정규화한 범위로 확인하고, 의도적으로 반복한 필수 지시문을 제거하지 않는다.
+
+### 인수 기준
+
+같은 데이터로 두 번 분석해도 미처리 제안은 한 건이다. 다른 프로젝트의 심볼, 인증값, 원문 소스는 제안 요약에 나타나지 않는다. 대상 함수가 변경되면 과거 제안의 자동 적용을 거절한다.

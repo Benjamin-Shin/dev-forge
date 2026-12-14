@@ -1,0 +1,44 @@
+{
+  "exampleOnly": true,
+  "state": "awaitingExperiment",
+  "project": "DevForge",
+  "mode": "observe",
+  "hypothesis": "동일 소스 범위의 중복 입력 제거",
+  "allowedPaths": [
+    "src/context/deduplicate.ts"
+  ],
+  "baselineHash": "EXAMPLE_ONLY",
+  "suiteVersion": "context-practice-v1",
+  "maxFailures": 3,
+  "maxPaidApiCost": 0,
+  "externalTransfer": false,
+  "experimentApprovalId": null,
+  "releaseApprovalId": null,
+  "automaticRelease": false,
+  "examples": [
+    {
+      "baseline": 10000,
+      "candidate": 7800,
+      "lostRequired": 0,
+      "screening": "targetMet"
+    },
+    {
+      "baseline": 10000,
+      "candidate": 7800,
+      "lostRequired": 1,
+      "screening": "fail"
+    },
+    {
+      "baseline": 10000,
+      "candidate": 9100,
+      "lostRequired": 0,
+      "screening": "noGain"
+    },
+    {
+      "baseline": 0,
+      "candidate": 0,
+      "lostRequired": 0,
+      "screening": "inconclusive"
+    }
+  ]
+}

@@ -1,0 +1,338 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model DevForgeUser {
+  id            String   @id @default(cuid())
+  issuer        String
+  subject       String
+  directoryId   String?
+  displayName   String
+  role          String
+  status        String
+  accessVersion Int      @default(1)
+  createdAt     DateTime @default(now())
+
+  @@unique([issuer, subject])
+}
+
+model UserGroup {
+  id             String   @id @default(cuid())
+  name           String
+  normalizedName String   @unique
+  status         String
+  version        Int      @default(1)
+  createdAt      DateTime @default(now())
+}
+
+model UserGroupMember {
+  groupId String
+  userId  String
+
+  @@id([groupId, userId])
+}
+
+model GroupProjectGrant {
+  groupId     String
+  workGroupId String
+
+  @@id([groupId, workGroupId])
+}
+
+model AdminAudit {
+  eventId    String   @id @default(cuid())
+  actorId    String
+  action     String
+  targetType String
+  targetId   String
+  before     Json
+  after      Json
+  result     String
+  occurredAt DateTime @default(now())
+  requestId  String
+}
+
+model WorkGroup {
+  id                   String @id @default(cuid())
+  name                 String
+  queueMode            String @default("sequential")
+  parallelCap          Int    @default(1)
+  externalTransfer     Boolean @default(false)
+  evolutionMode        String @default("off")
+  workspaceRoot        String?
+  workspaceRevision    Int    @default(0)
+  designBody           String @default("")
+}
+
+model ModelProfile {
+  id             String @id @default(cuid())
+  ownerId        String
+  provider       String
+  modelId        String
+  tier           String
+  transport      String
+  billingMode    String
+  supportsJson   Boolean @default(true)
+  supportsTools  Boolean @default(false)
+  maxConcurrent  Int    @default(1)
+  envVarName     String?
+  baseUrl        String?
+}
+
+model Agent {
+  id          String @id @default(cuid())
+  workGroupId String?
+  kind        String
+  name        String
+  tier        String
+}
+
+model AgentModelOrder {
+  agentId   String
+  profileId String
+  position  Int
+
+  @@id([agentId, profileId])
+}
+
+model McpServer {
+  id        String @id @default(cuid())
+  name      String
+  transport String
+  command   String?
+  url       String?
+  enabled   Boolean @default(true)
+}
+
+model AgentMcpLink {
+  agentId  String
+  serverId String
+
+  @@id([agentId, serverId])
+}
+
+model ToolAllow {
+  agentId  String
+  toolName String
+  effect   String
+
+  @@id([agentId, toolName])
+}
+
+model Conversation {
+  id          String @id @default(cuid())
+  workGroupId String
+}
+
+model Message {
+  id             String @id @default(cuid())
+  conversationId String
+  workGroupId    String
+  role           String
+  body           String
+  createdAt      DateTime @default(now())
+  compressed     Boolean @default(false)
+}
+
+model KeptMemory {
+  id            String @id @default(cuid())
+  workGroupId   String
+  kind          String
+  body          String
+  sourceMessage String?
+  active        Boolean @default(true)
+  userEdited    Boolean @default(false)
+  supersededBy  String?
+}
+
+model ProjectMemory {
+  id          String @id @default(cuid())
+  workGroupId String
+  version     Int
+  summary     String
+  rangeKey    String
+
+  @@unique([workGroupId, rangeKey])
+}
+
+model TaskGoal {
+  id          String @id @default(cuid())
+  workGroupId String
+  requestId   String
+  title       String
+  status      String
+
+  @@unique([workGroupId, requestId])
+}
+
+model TaskPlan {
+  id      String @id @default(cuid())
+  goalId  String
+  version Int
+}
+
+model TaskDependency {
+  planId String
+  before String
+  after  String
+
+  @@id([planId, before, after])
+}
+
+model Task {
+  id            String @id @default(cuid())
+  workGroupId   String
+  planId        String
+  key           String
+  roleId        String
+  toolId        String
+  status        String
+  version       Int    @default(1)
+  failureCount  Int    @default(0)
+  effectKey     String @unique
+}
+
+model AgentRun {
+  id      String @id @default(cuid())
+  taskId  String
+  status  String
+}
+
+model ExecutionStep {
+  id      String @id @default(cuid())
+  runId   String
+  kind    String
+  status  String
+}
+
+model ApprovalSnapshot {
+  id                  String @id @default(cuid())
+  workGroupId         String
+  taskId              String?
+  planVersion         Int
+  roleId              String
+  toolId              String
+  operation           String
+  workspaceRevision   Int
+  paths               String
+  baseHash            String?
+  patchHash           String?
+  costCeilingMicros   Int
+  policyVersion       Int
+  requesterId         String
+  deciderId           String?
+  accessVersion       Int
+}
+
+model ApprovalDecision {
+  id         String @id @default(cuid())
+  snapshotId String @unique
+  decision   String
+  kind       String
+}
+
+model Policy {
+  id          String @id @default(cuid())
+  workGroupId String
+  roleId      String
+  toolId      String
+  mode        String
+}
+
+model WorkspaceChange {
+  id           String @id @default(cuid())
+  workGroupId  String
+  rootId       String
+  revision     Int
+  relativePath String
+  operation    String
+  baseHash     String?
+  resultHash   String?
+  patchHash    String
+  snapshotId   String?
+  status       String
+}
+
+model RunnerBudget {
+  id             String @id @default("pc")
+  executorId     String
+  slotBudget     Int
+  running        Int    @default(0)
+}
+
+model BudgetPolicy {
+  id                 String @id @default(cuid())
+  workGroupId        String
+  currency           String @default("USD")
+  timeZone           String @default("Asia/Seoul")
+  monthlyLimitMicros Int
+  dailyLimitMicros   Int
+  goalLimitMicros    Int
+  runLimitMicros     Int
+  confirmedMicros    Int    @default(0)
+  reservedMicros     Int    @default(0)
+}
+
+model ModelUsage {
+  attemptId     String @id
+  profileId     String
+  transport     String
+  billingMode   String
+  inputTokens   Int
+  outputTokens  Int
+  reservedMicros Int
+  confirmedMicros Int?
+  rateVersion   String
+  source        String
+}
+
+model ExecutionEvent {
+  eventId     String @id
+  workGroupId String
+  seq         Int
+  taskId      String?
+  type        String
+  reasonCode  String
+  occurredAt  DateTime @default(now())
+
+  @@unique([workGroupId, seq])
+}
+
+model ExecutionCheckpoint {
+  id               String @id @default(cuid())
+  taskId           String
+  effectKey        String
+  leaseEpoch       Int
+  phase            String
+  expectedHash     String?
+  reservationId    String?
+}
+
+model ImprovementProposal {
+  id            String @id @default(cuid())
+  workGroupId   String
+  baselineHash  String
+  fingerprint   String
+  hypothesis    String
+  status        String
+  sampleCount   Int
+  externalWrites Int @default(0)
+
+  @@unique([workGroupId, baselineHash, fingerprint, status])
+}
+
+model EvolutionExperiment {
+  id            String @id @default(cuid())
+  proposalId    String
+  workGroupId   String
+  state         String
+  version       Int    @default(1)
+  failureCount  Int    @default(0)
+  approvalId    String?
+  releaseApprovalId String?
+}

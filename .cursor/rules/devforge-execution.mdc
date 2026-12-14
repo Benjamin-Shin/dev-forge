@@ -1,0 +1,29 @@
+---
+description: DevForge v2.1 · 실행 상태와 중복 방지
+alwaysApply: true
+---
+
+# 실행 상태와 중복 방지
+
+## v2.1 적용 규칙 · P0
+
+- Task는 논리 작업, AgentRun은 역할 실행 1회, ExecutionStep은 외부 효과 또는 모델 호출 1회다. 각 상태 전이에 이전 상태, 다음 상태, 사유, version, 시각을 기록한다.
+
+| 현재 | 허용 전이 | 판정 |
+|---|---|---|
+| blocked | pendingApproval / queued | 선행 완료, 무부작용 또는 승인 확보 시에만 queued |
+| pendingApproval | queued / rejected / expired | 유효 결정 또는 만료 |
+| queued | running / paused | 실행권·슬롯·예산 확보 또는 보류 |
+| running | verifying / recovering / failed | 결과 저장, 응답 불명, 확정 오류 |
+| verifying | completed / repairing / operatorRequired | 통과, 수정 가능, 검증 불가 또는 한도 도달 |
+| repairing | pendingApproval / queued / operatorRequired | 새 변경안 범위 및 실패 횟수 확인 |
+| recovering | queued / verifying / operatorRequired | 미실행 확인, 반영 확인, 결과 불명 |
+| paused | queued / pendingApproval | 재검사 후 재개 |
+
+- 검증 단계 자체는 근거 대조로 종결한다. 새 검증 작업을 재귀 생성하지 않는다. 검증 실패를 기록한 뒤 누적 3회면 즉시 중지한다. 미확인은 실패로 위장하지 않는다.
+- 실행 전 작업 상태와 version을 조건으로 갱신한다. effectKey는 프로젝트·작업·논리 단계·승인 스냅샷으로 고정하고 재시도 번호를 넣지 않는다. 고유 제약으로 중복을 거절한다. DB와 파일 시스템 간 원자성을 가정하지 않는다.
+- 취소는 부작용 시작 전 cancelled로 종결한다. 이미 시작한 경우 결과를 확인하고 후속 작업을 중단한다. 확정 종결 상태는 재개하지 않는다.
+
+## 인수 시나리오 · EXECUTION
+
+두 워커가 같은 작업을 획득하려 해도 한 워커만 실행한다. 검증 실패가 세 번 누적된 후 네 번째 호출은 없다.
