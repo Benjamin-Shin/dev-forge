@@ -7,6 +7,7 @@ import { BrandLogo } from "@/ui/brand";
  * 2026-12-14 | 최초 작성 | 적용된 실행과 Headroom·Task Observer 요소를 로그인 전에 표시
  * 2026-12-14 | 홍보 랜딩 개편 | 프로젝트 가치와 현재 제공 범위, 모델 연결 계획을 구분
  * 2026-12-14 | 중앙 재인증 버튼 | 로그인 링크만으로 재인증 완료로 보지 않음
+ * 2026-12-14 | AI 파트너 소개 | 기획부터 코드까지 다양한 작업을 예로 제시
  */
 export function Landing(props: {
   loginHref: string;
@@ -24,9 +25,9 @@ export function Landing(props: {
     <main className="landing">
       <section className="landing-hero" aria-labelledby="landing-title">
         <div className="landing-hero-copy">
-          <p className="landing-eyebrow">YOUR PROJECT. YOUR AI CTO.</p>
-          <h1 id="landing-title">혼자 만드는 프로젝트에도,<br /><span>함께할 CTO가</span><br />필요하니까.</h1>
-          <p className="landing-lead">아이디어를 나누고, 개발 방향을 정하고, 중요한 결정은 직접 내리는 곳. DevForge는 내 프로젝트를 위한 AI CTO 작업공간을 만듭니다.</p>
+          <p className="landing-eyebrow">YOUR PROJECT. YOUR AI PARTNER.</p>
+          <h1 id="landing-title">혼자 시작한 일도,<br /><span>함께 고민하면</span><br />길이 보이니까.</h1>
+          <p className="landing-lead">메모 한 줄을 기획안으로 다듬을 때도, 첫 화면을 설계하고 코드를 고칠 때도. DevForge는 다음에 할 일을 함께 찾는 AI 파트너를 만들고 있습니다.</p>
           <div className="landing-actions">
             {startAction ?? <p className="landing-login-status">로그인 연결을 준비하고 있습니다.</p>}
             <a className="landing-more" href="#possibilities">DevForge 알아보기 <span aria-hidden="true">↓</span></a>
@@ -52,11 +53,11 @@ export function Landing(props: {
       <section id="possibilities" className="landing-block" aria-labelledby="value-title">
         <p className="landing-eyebrow">BUILT AROUND YOUR PROJECT</p>
         <h2 id="value-title">만들고 싶은 것에 집중하세요.</h2>
-        <p className="landing-section-intro">프로젝트의 맥락을 잇고, 당신의 결정을 존중하는 개발 경험을 설계합니다.</p>
+        <p className="landing-section-intro">DevForge가 준비하는 AI 파트너와의 작업 방식을 소개합니다.</p>
         <div className="landing-grid">
-          <article><span className="landing-number" aria-hidden="true">01 / CONTEXT</span><h3>대화는 이어지고,<br />결정은 쌓이도록.</h3><p>프로젝트별 기억과 입력 선별로 결정, 선호, 제약을 다음 작업에 이어갑니다. 반복 설명은 줄이고 필요한 맥락을 전하는 것이 목표입니다.</p></article>
-          <article><span className="landing-number" aria-hidden="true">02 / WORKSPACE</span><h3>내 코드와 문서를<br />중심으로.</h3><p>작업 폴더와 DESIGN.md를 기준으로 변경 범위를 정합니다. 내가 정한 설계원칙에 맞춰 코드와 문서의 변경안을 검토하는 흐름을 만듭니다.</p></article>
-          <article><span className="landing-number" aria-hidden="true">03 / CONTROL</span><h3>AI와 일해도,<br />결정권은 내게.</h3><p>승인 카드와 비용 한도로 중요한 결정을 확인할 수 있도록 설계합니다. 반복되는 선호도 작업 규칙으로 제안하고, 승인 후에 적용하는 방식입니다.</p></article>
+          <article><span className="landing-number" aria-hidden="true">01 / CONTEXT</span><h3>대화는 이어지고,<br />결정은 쌓이도록.</h3><p>지난번에 정한 독자와 글의 톤을 매번 설명하지 않아도 되도록, 프로젝트별로 중요한 결정을 기억하는 기능을 준비합니다.</p></article>
+          <article><span className="landing-number" aria-hidden="true">02 / WORKSPACE</span><h3>내가 쓰던 자료로<br />이어서.</h3><p>기획안부터 소스 코드까지, 내가 고른 폴더 안에서 기존 자료와 작업 원칙에 맞춰 수정안을 제안하도록 설계합니다.</p></article>
+          <article><span className="landing-number" aria-hidden="true">03 / CONTROL</span><h3>AI와 일해도,<br />결정권은 내게.</h3><p>어떤 내용을 바꿀지, 비용은 얼마나 들지 먼저 확인하고 직접 승인할 수 있도록 준비합니다.</p></article>
         </div>
       </section>
 
@@ -71,15 +72,15 @@ export function Landing(props: {
 
       <section className="landing-block landing-availability" aria-labelledby="availability-title">
         <div><p className="landing-eyebrow">WHERE WE ARE</p><h2 id="availability-title">지금의 DevForge,<br />그리고 다음 단계.</h2><p>현재 화면과 앞으로의 실행 기능을 구분해 안내합니다.</p></div>
-        <dl><div><dt><span className="landing-status available">현재 구현 범위</span></dt><dd>EnjoyID 로그인 연동, 프로젝트별 대화·승인 카드·큐 화면, 모델·작업 폴더·설계원칙 설정. 로그인에는 운영 환경 설정과 계정 접근 확인이 필요합니다.</dd></div><div><dt><span className="landing-status">연동·검증 예정</span></dt><dd>실제 AI 모델 응답과 도구 실행의 전체 흐름. 현재 대화 화면은 AI 개발 작업을 실행하지 않습니다. 로컬 음성은 변환 서버 연결과 검증이 필요하며, 자가진화는 합성 기록의 관찰·제안 단계입니다.</dd></div></dl>
+        <dl><div><dt><span className="landing-status available">현재 구현 범위</span></dt><dd>EnjoyID 로그인 연동, 프로젝트별 대화·승인 카드·큐 화면, 모델·작업 폴더·설계원칙 설정. 로그인에는 운영 환경 설정과 계정 접근 확인이 필요합니다.</dd></div><div><dt><span className="landing-status">연동·검증 예정</span></dt><dd>실제 AI 모델 응답과 도구 실행의 전체 흐름. 현재 대화 화면은 AI가 응답하거나 작업을 실행하는 기능을 제공하지 않습니다. 로컬 음성은 변환 서버 연결과 검증이 필요하며, 자가진화는 합성 기록의 관찰·제안 단계입니다.</dd></div></dl>
       </section>
 
       <section className="landing-closing" aria-labelledby="closing-title">
-        <p className="landing-eyebrow">BUILD WHAT COMES NEXT</p><h2 id="closing-title">다음 아이디어를,<br />함께 구체화하세요.</h2><p>회사 프로젝트부터 개인 사이드 프로젝트까지.<br />당신이 만들고 싶은 것에서 시작합니다.</p>
+        <p className="landing-eyebrow">BUILD WHAT COMES NEXT</p><h2 id="closing-title">다음 아이디어를,<br />함께 구체화하세요.</h2><p>일터에서 맡은 일부터 혼자 시작한 프로젝트까지.<br />당신이 만들고 싶은 것에서 시작합니다.</p>
         {startAction ?? <a className="landing-more" href="#availability-title">현재 제공 범위 확인하기 ↑</a>}
         <p className="landing-stage">프리뷰에서는 현재 구현된 화면과 설정을 확인할 수 있습니다.</p>
       </section>
-      <footer className="landing-footer"><span>DevForge</span><span>내 프로젝트를 위한 AI CTO 작업공간</span></footer>
+      <footer className="landing-footer"><span>DevForge</span><span>내 프로젝트를 위한 AI 파트너</span></footer>
     </main>
   );
 }
