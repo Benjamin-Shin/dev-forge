@@ -58,34 +58,34 @@ model AdminAudit {
 }
 
 model WorkGroup {
-  id                   String @id @default(cuid())
-  name                 String
-  queueMode            String @default("sequential")
-  parallelCap          Int    @default(1)
-  externalTransfer     Boolean @default(false)
-  evolutionMode        String @default("off")
-  workspaceRoot        String?
-  workspaceRevision    Int    @default(0)
-  designBody           String @default("")
+  id                String  @id @default(cuid())
+  name              String
+  queueMode         String  @default("sequential")
+  parallelCap       Int     @default(1)
+  externalTransfer  Boolean @default(false)
+  evolutionMode     String  @default("off")
+  workspaceRoot     String?
+  workspaceRevision Int     @default(0)
+  designBody        String  @default("")
 }
 
 model ModelProfile {
-  id             String @id @default(cuid())
-  ownerId        String
-  provider       String
-  modelId        String
-  tier           String
-  transport      String
-  billingMode    String
-  supportsJson   Boolean @default(true)
-  supportsTools  Boolean @default(false)
-  maxConcurrent  Int    @default(1)
-  envVarName     String?
-  baseUrl        String?
+  id            String  @id @default(cuid())
+  ownerId       String
+  provider      String
+  modelId       String
+  tier          String
+  transport     String
+  billingMode   String
+  supportsJson  Boolean @default(true)
+  supportsTools Boolean @default(false)
+  maxConcurrent Int     @default(1)
+  envVarName    String?
+  baseUrl       String?
 }
 
 model Agent {
-  id          String @id @default(cuid())
+  id          String  @id @default(cuid())
   workGroupId String?
   kind        String
   name        String
@@ -101,7 +101,7 @@ model AgentModelOrder {
 }
 
 model McpServer {
-  id        String @id @default(cuid())
+  id        String  @id @default(cuid())
   name      String
   transport String
   command   String?
@@ -130,17 +130,17 @@ model Conversation {
 }
 
 model Message {
-  id             String @id @default(cuid())
+  id             String   @id @default(cuid())
   conversationId String
   workGroupId    String
   role           String
   body           String
   createdAt      DateTime @default(now())
-  compressed     Boolean @default(false)
+  compressed     Boolean  @default(false)
 }
 
 model KeptMemory {
-  id            String @id @default(cuid())
+  id            String  @id @default(cuid())
   workGroupId   String
   kind          String
   body          String
@@ -185,48 +185,48 @@ model TaskDependency {
 }
 
 model Task {
-  id            String @id @default(cuid())
-  workGroupId   String
-  planId        String
-  key           String
-  roleId        String
-  toolId        String
-  status        String
-  version       Int    @default(1)
-  failureCount  Int    @default(0)
-  effectKey     String @unique
+  id           String @id @default(cuid())
+  workGroupId  String
+  planId       String
+  key          String
+  roleId       String
+  toolId       String
+  status       String
+  version      Int    @default(1)
+  failureCount Int    @default(0)
+  effectKey    String @unique
 }
 
 model AgentRun {
-  id      String @id @default(cuid())
-  taskId  String
-  status  String
+  id     String @id @default(cuid())
+  taskId String
+  status String
 }
 
 model ExecutionStep {
-  id      String @id @default(cuid())
-  runId   String
-  kind    String
-  status  String
+  id     String @id @default(cuid())
+  runId  String
+  kind   String
+  status String
 }
 
 model ApprovalSnapshot {
-  id                  String @id @default(cuid())
-  workGroupId         String
-  taskId              String?
-  planVersion         Int
-  roleId              String
-  toolId              String
-  operation           String
-  workspaceRevision   Int
-  paths               String
-  baseHash            String?
-  patchHash           String?
-  costCeilingMicros   Int
-  policyVersion       Int
-  requesterId         String
-  deciderId           String?
-  accessVersion       Int
+  id                String  @id @default(cuid())
+  workGroupId       String
+  taskId            String?
+  planVersion       Int
+  roleId            String
+  toolId            String
+  operation         String
+  workspaceRevision Int
+  paths             String
+  baseHash          String?
+  patchHash         String?
+  costCeilingMicros Int
+  policyVersion     Int
+  requesterId       String
+  deciderId         String?
+  accessVersion     Int
 }
 
 model ApprovalDecision {
@@ -245,7 +245,7 @@ model Policy {
 }
 
 model WorkspaceChange {
-  id           String @id @default(cuid())
+  id           String  @id @default(cuid())
   workGroupId  String
   rootId       String
   revision     Int
@@ -259,10 +259,10 @@ model WorkspaceChange {
 }
 
 model RunnerBudget {
-  id             String @id @default("pc")
-  executorId     String
-  slotBudget     Int
-  running        Int    @default(0)
+  id         String @id @default("pc")
+  executorId String
+  slotBudget Int
+  running    Int    @default(0)
 }
 
 model BudgetPolicy {
@@ -279,20 +279,20 @@ model BudgetPolicy {
 }
 
 model ModelUsage {
-  attemptId     String @id
-  profileId     String
-  transport     String
-  billingMode   String
-  inputTokens   Int
-  outputTokens  Int
-  reservedMicros Int
+  attemptId       String @id
+  profileId       String
+  transport       String
+  billingMode     String
+  inputTokens     Int
+  outputTokens    Int
+  reservedMicros  Int
   confirmedMicros Int?
-  rateVersion   String
-  source        String
+  rateVersion     String
+  source          String
 }
 
 model ExecutionEvent {
-  eventId     String @id
+  eventId     String   @id
   workGroupId String
   seq         Int
   taskId      String?
@@ -304,35 +304,35 @@ model ExecutionEvent {
 }
 
 model ExecutionCheckpoint {
-  id               String @id @default(cuid())
-  taskId           String
-  effectKey        String
-  leaseEpoch       Int
-  phase            String
-  expectedHash     String?
-  reservationId    String?
+  id            String  @id @default(cuid())
+  taskId        String
+  effectKey     String
+  leaseEpoch    Int
+  phase         String
+  expectedHash  String?
+  reservationId String?
 }
 
 model ImprovementProposal {
-  id            String @id @default(cuid())
-  workGroupId   String
-  baselineHash  String
-  fingerprint   String
-  hypothesis    String
-  status        String
-  sampleCount   Int
-  externalWrites Int @default(0)
+  id             String @id @default(cuid())
+  workGroupId    String
+  baselineHash   String
+  fingerprint    String
+  hypothesis     String
+  status         String
+  sampleCount    Int
+  externalWrites Int    @default(0)
 
   @@unique([workGroupId, baselineHash, fingerprint, status])
 }
 
 model EvolutionExperiment {
-  id            String @id @default(cuid())
-  proposalId    String
-  workGroupId   String
-  state         String
-  version       Int    @default(1)
-  failureCount  Int    @default(0)
-  approvalId    String?
+  id                String  @id @default(cuid())
+  proposalId        String
+  workGroupId       String
+  state             String
+  version           Int     @default(1)
+  failureCount      Int     @default(0)
+  approvalId        String?
   releaseApprovalId String?
 }
