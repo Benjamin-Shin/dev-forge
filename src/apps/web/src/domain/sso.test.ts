@@ -179,6 +179,25 @@ describe("Enjoy ID SSO", () => {
     expect(renewed.kind).toBe("allow");
   });
 
+  // 2026-12-14 | 재인증 회귀 검증 | 핸드오프용 세션 보존과 업무 접근 허용을 구분한다.
+  it.each([
+    { reauthenticate: true, notice: "reauthenticate", clear: false },
+    { reauthenticate: false, notice: "session_expired", clear: true },
+  ] as const)("중앙 만료 후 재인증=$reauthenticate이면 업무 접근을 거절하고 clear=$clear로 처리한다", async ({ reauthenticate, notice, clear }) => {
+    const local = session();
+    const before = { ...local };
+    const current = vi.fn(async (): Promise<CentralResult> => ({ kind: "expired", reauthenticate }));
+    const refresh = vi.fn(async () => ({ accessToken: "next", refreshToken: "next-refresh", accessExpiresAt: 9_000 }));
+    const lookup = vi.fn(async () => ({ kind: "matched" as const, user, next: user }));
+    const input = { now: 1_000, session: local, current, lookup };
+
+    expect(await inspectSession(input)).toEqual({ kind: "deny", notice, clear });
+    expect(await guardSession({ ...input, refresh })).toEqual({ kind: "deny", notice, clear });
+    expect(refresh).not.toHaveBeenCalled();
+    expect(lookup).not.toHaveBeenCalled();
+    expect(local).toEqual(before);
+  });
+
   it("idle 0은 미사용으로 끊지 않고 최대 시각은 유지한다", () => {
     const now = 100_000;
     expect(idleBlock(0, now - 86_400_000, now)).toBe(false);
